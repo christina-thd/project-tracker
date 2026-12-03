@@ -459,19 +459,18 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 }
 .link-field input::placeholder { color: var(--faint); }
 .link-field input:read-only { color: var(--muted); }
+/* Copy and Open (a link): round icon buttons, to leave the link room */
 .link-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  place-items: center;
   flex: none;
-  padding: 7px 12px;
-  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
   background: var(--surface-3);
   color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
 }
-.link-copy svg.icon { width: 15px; height: 15px; }
+.link-copy svg.icon { width: 16px; height: 16px; }
 .link-copy:active { transform: scale(0.95); }
 /* a print's filament (js/ui/filament-picker.js): a row that shows the one picked and opens the Filament sheet */
 .filament-row {
@@ -542,7 +541,8 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 .link-list { display: flex; flex-direction: column; gap: 6px; }
 .link-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--faint); }
 .link-remove svg.icon { width: 15px; height: 15px; }
-.link-list.read-only .link-remove { display: none; }
+/* while editing a link (Todo) it's just the link and ×; Copy and Open are for printing (To print, Printed: read-only) */
+.link-list.read-only .link-remove, .link-list:not(.read-only) .link-copy { display: none; }
 .link-add {
   display: inline-flex;
   align-items: center;

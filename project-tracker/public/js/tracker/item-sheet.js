@@ -219,9 +219,10 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       $('itemNoteView').textContent = item.note;
       $('itemPassed').innerHTML = `${icon('check')}<span>${print ? 'Printed' : 'Passed'}</span>`;
       $('itemFail').innerHTML = `${icon('undo')}<span>${print ? 'Print failed' : "Didn't pass"}</span>`;
-      // the files to print (3D printing projects): to copy, and to change except while it's waiting to print
-      $('itemLinks').hidden = !print || (testing && !item.links.length);   // waiting to print without links: nothing to show
-      links.set(item.links, { readOnly: testing });
+      // the files to print (3D printing projects): to change in Todo; waiting to print or printed, to copy and open
+      const fixedLinks = testing || finished;
+      $('itemLinks').hidden = !print || (fixedLinks && !item.links.length);   // no links to copy: nothing to show
+      links.set(item.links, { readOnly: fixedLinks });
       // its filament (3D printing projects): to pick, or just shown while it's waiting to print
       $('itemFilament').hidden = !print || (testing && !item.material && !item.color);
       filament.set(item, { readOnly: testing });

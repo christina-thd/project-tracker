@@ -1,7 +1,7 @@
 # Changelog
 
 ## 2.3.0
-- Multiple links on 3D prints
+- Multiple links on 3D prints, each with Copy and Open
 - Adding an item always starts on Todo
 - Filament material and color on 3D prints
 
