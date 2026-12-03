@@ -40,7 +40,11 @@ export function createAddSheet({ getProjects, onAdded }) {
     $('addHint').classList.remove('added');
   }
 
-  const sheet = createSheet($('addLayer'), { onClose: () => input.blur() });
+  const sheet = createSheet($('addLayer'), {
+    onClose: () => input.blur(),
+    // typed and not added yet: closing asks to discard it first
+    isDirty: () => Boolean(input.value.trim() || note.value.trim() || links.value().length),
+  });
   const kind = createKindPicker($('addKind'), {
     onPick: (picked) => {
       storage.set('tracker.kind', picked);

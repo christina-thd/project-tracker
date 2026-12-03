@@ -34,6 +34,8 @@ export function createPersonSheet({ getPeople, getProjects, onCreated, onDeleted
       saveName();                                  // a rename is kept however the sheet is closed
       onClose?.();
     },
+    // someone new named but not added yet: closing asks to discard it first (an existing person saves on closing)
+    isDirty: () => !personId && !busy && name.value.trim() !== '',
   });
 
   const emoji = createEmojiPicker({

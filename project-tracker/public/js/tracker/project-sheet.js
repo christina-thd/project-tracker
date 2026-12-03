@@ -45,6 +45,8 @@ export function createProjectSheet({ getPersonId, getProjects, getItems, onCreat
       saveTyped();                                 // a new name or link is kept however the sheet is closed
       onClose?.();
     },
+    // a new project named but not added yet: closing asks to discard it first (an existing one saves on closing)
+    isDirty: () => !projectId && !busy && name.value.trim() !== '',
   });
 
   // a 3D printing project has no GitHub repo field: what's in it is left as it was

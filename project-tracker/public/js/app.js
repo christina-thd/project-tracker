@@ -16,6 +16,7 @@ import { createProjectSheet } from './tracker/project-sheet.js';
 import { wireReorder } from './tracker/reorder.js';
 import { createSwitcher, renderProjectButton } from './tracker/switcher.js';
 import { goBack, pushBack } from './ui/back.js';
+import './ui/discard.js';                        // "Discard changes?" before closing a sheet with unsaved changes
 import { addStatusIcons, icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { toast, toastError } from './ui/toast.js';

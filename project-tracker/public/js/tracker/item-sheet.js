@@ -43,6 +43,7 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       note.blur();
       itemId = null;                               // not saved: what was changed is dropped
     },
+    isDirty: () => unsaved(),
   });
 
   function disarm() {
@@ -71,16 +72,10 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       : `Added ${date(item.createdAt)} · Moved to ${statusLabel(item.status, project)} ${date(item.movedAt)}`;
   }
 
-  /** Sends what was changed (text, notes, status), then closes. Nothing changed: just closes. */
-  async function save() {
-    const item = itemId && getItem(itemId);
-    if (!item || saving) return;
-    const newText = text.value.replace(/\s+/g, ' ').trim();
-    if (!newText) {
-      toast('An item needs some text', { error: true });
-      return text.focus();
-    }
+  /** What's been changed here and not saved yet (the status aside): the fields Save would send. */
+  function changesTo(item) {
     const changes = {};
+    const newText = text.value.replace(/\s+/g, ' ').trim();
     if (newText !== item.text) changes.text = newText;
     if (note.value.trim() !== item.note) changes.note = note.value.trim();
     if (kind.value !== item.kind) changes.kind = kind.value;
@@ -88,6 +83,25 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
     if (newLinks.join('\n') !== item.links.join('\n')) changes.links = newLinks;
     if (filament.value.material !== item.material) changes.material = filament.value.material;
     if (filament.value.color !== item.color) changes.color = filament.value.color;
+    return changes;
+  }
+
+  /** Anything changed and not saved (a "didn't pass" note being typed too): closing asks to discard it first. */
+  function unsaved() {
+    const item = itemId && getItem(itemId);
+    if (!item || saving) return false;
+    return Object.keys(changesTo(item)).length > 0 || status !== item.status || failText.value.trim() !== '';
+  }
+
+  /** Sends what was changed (text, notes, status), then closes. Nothing changed: just closes. */
+  async function save() {
+    const item = itemId && getItem(itemId);
+    if (!item || saving) return;
+    if (!text.value.trim()) {
+      toast('An item needs some text', { error: true });
+      return text.focus();
+    }
+    const changes = changesTo(item);
     const edited = Object.keys(changes).length > 0;
     const moved = status !== item.status;
     const project = projectOf(item);
@@ -189,6 +203,57 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       .catch(toastError);
   });
 
+  /**
+   * What the sheet shows for an item. A test (waiting to print): just its answers, and its notes, filament and links to
+   * read, with Edit to change them; editing, or in Todo, everything can be changed. Done: no kind or backlog, its notes
+   * to read, its links to copy and open (css/tracker.css .testing, .finished).
+   * @param {Item} item
+   * @param {{ editing: boolean }} options  editing: a test opened for editing with Edit (it stays where it is)
+   */
+  function showView(item, { editing }) {
+    const project = projectOf(item);
+    const print = Boolean(project?.print);
+    const testing = item.status === 'test' && !editing;
+    const finished = item.status === 'done';
+    $('itemEdit').hidden = !testing;
+    const view = $('itemLayer').querySelector('.item-sheet');
+    view.classList.toggle('testing', testing);
+    view.classList.toggle('finished', finished);
+    $('itemKind').hidden = print;                  // 3D printing projects have no bug / feature / other
+    text.readOnly = testing;
+    $('itemAnswers').hidden = !testing;
+    $('itemNoteView').hidden = !(testing || finished) || !item.note;
+    $('itemNoteView').textContent = item.note;
+    $('itemPassed').innerHTML = `${icon('check')}<span>${print ? 'Printed' : 'Passed'}</span>`;
+    $('itemFail').innerHTML = `${icon('undo')}<span>${print ? 'Print failed' : "Didn't pass"}</span>`;
+    // the files to print (3D printing projects): to change in Todo (or with Edit); waiting to print or printed, to
+    // copy and open
+    const fixedLinks = testing || finished;
+    $('itemLinks').hidden = !print || (fixedLinks && !item.links.length);   // no links to copy: nothing to show
+    links.set(item.links, { readOnly: fixedLinks });
+    // its filament (3D printing projects): to pick, or just shown while it's waiting to print
+    $('itemFilament').hidden = !print || (testing && !item.material && !item.color);
+    filament.set(item, { readOnly: testing });
+    $('itemFailSend').innerHTML = `${icon('back')}<span>Move to Todo</span>`;
+    failText.value = '';
+    showFail(false);
+    $('itemBacklog').innerHTML = item.status === BACKLOG
+      ? `${icon(STATUS_ICONS.todo)}<span>Back to Todo</span>`
+      : `${icon(STATUS_ICONS.backlog)}<span>Move to backlog</span>`;
+  }
+
+  // Edit, on a test: the same sheet with everything editable, without moving it; Save keeps it where it is
+  $('itemEdit').addEventListener('click', () => {
+    const item = itemId && getItem(itemId);
+    if (!item) return;
+    showView(item, { editing: true });
+    requestAnimationFrame(() => {
+      fit(text);
+      fit(note);
+      text.focus();
+    });
+  });
+
   return {
     /** @param {string} id */
     open(id) {
@@ -203,35 +268,8 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       renderStatus();
       render(item);
       $('itemSave').innerHTML = `${icon('check')}<span>Save</span>`;
-      // a test: just its answers, and its notes to read (no editing, no Save or Delete); done: no kind or backlog, and
-      // its notes to read (css/tracker.css .testing, .finished)
-      const project = projectOf(item);
-      const print = Boolean(project?.print);
-      const testing = item.status === 'test';
-      const finished = item.status === 'done';
-      const view = $('itemLayer').querySelector('.item-sheet');
-      view.classList.toggle('testing', testing);
-      view.classList.toggle('finished', finished);
-      $('itemKind').hidden = print;                // 3D printing projects have no bug / feature / other
-      text.readOnly = testing;
-      $('itemAnswers').hidden = !testing;
-      $('itemNoteView').hidden = !(testing || finished) || !item.note;
-      $('itemNoteView').textContent = item.note;
-      $('itemPassed').innerHTML = `${icon('check')}<span>${print ? 'Printed' : 'Passed'}</span>`;
-      $('itemFail').innerHTML = `${icon('undo')}<span>${print ? 'Print failed' : "Didn't pass"}</span>`;
-      // the files to print (3D printing projects): to change in Todo; waiting to print or printed, to copy and open
-      const fixedLinks = testing || finished;
-      $('itemLinks').hidden = !print || (fixedLinks && !item.links.length);   // no links to copy: nothing to show
-      links.set(item.links, { readOnly: fixedLinks });
-      // its filament (3D printing projects): to pick, or just shown while it's waiting to print
-      $('itemFilament').hidden = !print || (testing && !item.material && !item.color);
-      filament.set(item, { readOnly: testing });
-      $('itemFailSend').innerHTML = `${icon('back')}<span>Move to Todo</span>`;
-      failText.value = '';
-      showFail(false);
-      $('itemBacklog').innerHTML = item.status === BACKLOG
-        ? `${icon(STATUS_ICONS.todo)}<span>Back to Todo</span>`
-        : `${icon(STATUS_ICONS.backlog)}<span>Move to backlog</span>`;
+      $('itemEdit').innerHTML = `${icon('pencil')}<span>Edit</span>`;
+      showView(item, { editing: false });
       sheet.open();
       requestAnimationFrame(() => {
         fit(text);

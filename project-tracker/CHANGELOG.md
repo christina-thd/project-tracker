@@ -4,6 +4,8 @@
 - Multiple links on 3D prints, each with Copy and Open
 - Adding an item always starts on Todo
 - Filament material and color on 3D prints
+- Edit items waiting to test
+- Ask before discarding changes
 
 ## 2.2.2
 - Fix: bottom of the screen cut off on iPhone

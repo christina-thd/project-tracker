@@ -690,6 +690,10 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 }
 .sheet-title { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
 .sheet-close { margin-left: auto; padding: 6px 4px; color: var(--accent); font-size: 14px; font-weight: 600; }
+/* Edit, next to Close on a test (js/tracker/item-sheet.js): Close stays at the far right */
+.sheet-edit { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 4px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.sheet-edit svg.icon { width: 15px; height: 15px; }
+.sheet-edit:not([hidden]) + .sheet-close { margin-left: 14px; }
 
 .sheet-body {
   display: flex;
@@ -814,6 +818,21 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 .project-type svg.icon { width: 14px; height: 14px; }
 /* a 3D printing project has no GitHub repo (js/tracker/project-sheet.js) */
 .printing :is(label[for="projectUrl"], .repo-field) { display: none; }
+
+/* "Discard changes?" (js/ui/discard.js): a small card in the middle of the screen that fades in, not a sheet */
+#discardLayer { justify-content: center; padding: 0 24px; }
+.discard-sheet {
+  max-width: 320px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+#discardLayer.open .discard-sheet { opacity: 1; transform: none; }
+.discard-sheet .sheet-body { gap: 18px; padding: 22px 18px 18px; text-align: center; }
+.discard-sheet .item-actions > .pill { flex: 1; justify-content: center; }
 
 /* type-the-name confirmation (js/ui/confirm.js) */
 .confirm-text { margin: 0; line-height: 1.45; }

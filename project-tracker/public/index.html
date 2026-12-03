@@ -137,6 +137,8 @@
       <div class="grabber" data-drag data-close></div>
       <div class="sheet-head" data-drag>
         <p class="item-project"><span class="project-emoji" id="itemProjectEmoji"></span><span id="itemProjectName"></span></p>
+        <!-- a test (waiting to print): change it without moving it (js/tracker/item-sheet.js) -->
+        <button type="button" class="sheet-edit" id="itemEdit" hidden></button>
         <button type="button" class="sheet-close" data-close>Close</button>
       </div>
       <div class="sheet-body">
@@ -307,6 +309,21 @@
         <input type="text" class="text-input" id="confirmInput" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="delete">
         <button type="submit" class="pill danger armed" id="confirmGo" disabled></button>
       </form>
+    </section>
+  </div>
+
+  <!-- ===== closing a sheet with unsaved changes: keep editing or throw them away (js/ui/discard.js);
+       a small card in the middle of the screen ===== -->
+  <div class="layer" id="discardLayer" hidden>
+    <div class="backdrop" data-close></div>
+    <section class="sheet discard-sheet" role="alertdialog" aria-modal="true" aria-labelledby="discardTitle">
+      <div class="sheet-body">
+        <h2 class="sheet-title" id="discardTitle">Discard changes?</h2>
+        <div class="item-actions">
+          <button type="button" class="pill ghost" data-close>Keep editing</button>
+          <button type="button" class="pill danger" id="discardGo">Discard</button>
+        </div>
+      </div>
     </section>
   </div>
 
