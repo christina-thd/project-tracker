@@ -310,7 +310,7 @@ body.offline .offline-badge { display: inline-flex; }
   padding: 8px 12px 8px 8px;
   border-radius: 11px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--stripe, hsl(var(--hue) 80% 68%));   /* the project's color, or a print's filament */
+  border-left: 3px solid hsl(var(--hue) 80% 68%);   /* the project's color */
   background: var(--surface);
   cursor: pointer;
   transition: background 160ms;
@@ -455,7 +455,7 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
   border: 0;
   background: none;
   outline: none;
-  font-size: 13px;
+  font-size: 16px;                               /* 16px or more: iPhones don't zoom in when it's focused */
 }
 .link-field input::placeholder { color: var(--faint); }
 .link-field input:read-only { color: var(--muted); }

@@ -102,7 +102,7 @@ Pick **3D printing** instead of **GitHub** at the bottom of the project's sheet 
   into your slicer) and **Open** (in the browser, for a web address). Items with links show 🔗 in the list;
 - every item can have a **filament**: tap the **Filament** row for its material (PLA, normal or matte, PETG, ABS, TPU,
   Nylon, Wood, or **Other** to type one) and its color (or **Other** for any color). The list shows it on the item, e.g.
-  "● PETG, Orange", and the item's stripe takes the color;
+  "● PETG, Orange";
 - an item in To print opens with **Printed** and **Print failed**, like a test (Print failed goes back to Todo with
   your note), and **✎ Edit** to change it without printing it.
 

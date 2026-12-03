@@ -52,10 +52,11 @@ export function createLinkList(box, { copy: copyable = true } = {}) {
     if (url) open.href = url;
   }
 
-  /** The "Add a link" button: while editing, and while there's room for another. */
+  /** "Add a link": while editing, once every link field has one in it (no second empty one), and while there's room. */
   function renderAdd() {
     const add = box.querySelector('[data-add]');
-    if (add instanceof HTMLElement) add.hidden = readOnly || rows().length >= MAX_LINKS;
+    const empty = inputs().some((input) => !input.value.trim());
+    if (add instanceof HTMLElement) add.hidden = readOnly || empty || rows().length >= MAX_LINKS;
   }
 
   function addRow(value = '') {
@@ -71,6 +72,7 @@ export function createLinkList(box, { copy: copyable = true } = {}) {
   box.addEventListener('input', (e) => {
     const row = e.target instanceof Element ? e.target.closest('.link-field') : null;
     if (row) renderOpen(row);
+    renderAdd();                                   // typed into the empty one: room for another
   });
 
   box.innerHTML = `<button type="button" class="link-add" data-add>${icon('plus')}<span>Add a link</span></button>`;
