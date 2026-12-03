@@ -52,12 +52,15 @@ public/                   browser (plain ES modules, no build step)
   js/ui/                  reusable pieces: back (phone back button), sheet (bottom sheets, swipe to close),
                           emoji-picker (the emoji grid + a field for any emoji from the keyboard),
                           confirm (type "delete" before deleting a project or a person),
+                          discard ("Discard changes?" before closing a sheet with unsaved changes),
+                          link-list (an item's links: × while editing, Copy and Open to print),
+                          filament-picker (a print's material and color: a row that opens the Filament sheet),
                           viewport (keeps sheets above the keyboard), toast (messages at the bottom, with Undo; a tap dismisses), icons
   js/tracker/             kind-picker (bug / feature / other, by emoji), home (who's this? a tile per person), person-sheet (new / edit person),
                           board (the three columns, and the backlog under Todo), clear-done (clearing done items, with Undo), project-list (a person's projects, with search: the projects
                           screen and the switcher use it), switcher (header project button + the project list sheet),
                           add-sheet (the + button's sheet), item-sheet (one item; tests and done items get a simpler
-                          view), project-sheet (new / edit project), reorder (dragging Todo and Test items by their grip)
+                          view, a test has Edit for the full one), project-sheet (new / edit project), reorder (dragging Todo and Test items by their grip)
 
 test/                     node:test suites
 ```
@@ -82,8 +85,10 @@ on top; `reorderItem` puts an item before another one in its list and numbers th
 Items saved before ranks get `-movedAt`, the newest-first order they had.
 
 **3D printing projects** (`project.print`) name their lists Todo, To print and Printed (`statusLabel(status,
-project)`; the page puts them on every `[data-status-name]`), and their items have a `link` to the file to print
-(any text: a web address or a path). They show no kind (bug / feature / other): new items get `other`, and an item's
+project)`; the page puts them on every `[data-status-name]`). Their items have `links` to the files to print (up to
+`MAX_LINKS`, each any text: a web address or a path; an item saved with one `link` gets it as its first) and a
+filament: `material` (one of `PRINT_MATERIALS`, or any other name typed in) and `color` (`#rrggbb`), both optional
+(`filamentName` says them in words). They show no kind (bug / feature / other): new items get `other`, and an item's
 kind is kept, just not shown, in case the project goes back to GitHub.
 
 **People.** Everyone has their own projects (`project.personId`); project names are unique per person. There are
@@ -111,7 +116,9 @@ app's) goes back a step instead of leaving the page (`js/ui/back.js`). Each entr
 any number of steps runs the right handlers, also after a reload.
 
 **Sheets** freeze the page behind them while open (`body.locked`), so the iPhone keyboard can't scroll it out from
-under the sheet.
+under the sheet. A sheet given `isDirty` (`js/ui/sheet.js`) asks "Discard changes?" (`js/ui/discard.js`) before
+Close, a swipe, the back button or Escape closes it with unsaved changes; `close()` itself, after saving or deleting,
+doesn't ask.
 
 **Paths are relative** (`api/actions`, `css/…`), so the app also works in the Home Assistant
 sidebar, which serves it under `/api/hassio_ingress/<token>/`.

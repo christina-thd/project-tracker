@@ -37,7 +37,9 @@ A message at the bottom offers **Undo** for a few seconds; tap the message to di
 a project or a person shows one too, with **Undo** to put it back as it was.
 
 Tap the item itself to open it: change its text, add notes (how to test it, a link, …), or move it to any list,
-then tap **Save**. **Close** leaves without saving. **Delete** removes it.
+then tap **Save**. **Delete** removes it. Closing it (**Close**, a swipe down, back) with changes that aren't saved
+asks **Discard changes?** first: **Keep editing** goes back to them, **Discard** drops them. Adding things and new
+projects or people ask the same when something is typed but not added.
 
 Drag a Todo or Test item by the dots on its right to put it in another order: the order is kept, on every screen. New
 items, and items moved into a list, go on top.
@@ -50,7 +52,8 @@ An item in **Test** opens for testing: its text and notes to read, and two butto
 - **Didn't pass** opens a box for what went wrong; **Move to Todo** adds that to its notes, with the date, and sends it
   back to Todo.
 
-Both offer **Undo** in the message at the bottom. A **Done** item has no kind or backlog, and its notes are there to
+Both offer **Undo** in the message at the bottom. To change the item without testing it, tap **✎ Edit** at the top: the
+same sheet becomes editable, and **Save** keeps it in Test. A **Done** item has no kind or backlog, and its notes are there to
 read; it can still be moved to another list, changed and saved, or deleted.
 
 ## The backlog
@@ -63,7 +66,7 @@ Tap an item in it to open it, then **Back to Todo**, or pick any list and tap **
 ## Adding things quickly
 
 The round **+** at the bottom right opens a small sheet that adds to **the project you're on**. Pick **Todo** or
-**Test** at the top: it starts on the tab you're looking at (Todo when you're on Done). Next to it, pick what it is:
+**Test** at the top: it always starts on Todo, whichever tab you're on. Next to it, pick what it is:
 🐞 bug, ✨ feature or 📝 other (the last one you picked is kept). Bugs and features show their emoji in the list;
 change it any time from the item, then tap **Save**.
 
@@ -94,10 +97,14 @@ to open the repo. Set it at the bottom of the project's sheet, with **GitHub** p
 Pick **3D printing** instead of **GitHub** at the bottom of the project's sheet (new projects start on GitHub). Then:
 
 - its lists are **Todo**, **To print** and **Printed**, and its items have no bug / feature / other;
-- every item can have a **link to the file to print** (a web address or a path), added with the item or in its sheet,
-  with **Copy** to paste it into your slicer; items with one show 🔗 in the list;
+- every item can have **links to the files to print** (web addresses or paths, up to 10): add them with the item or in
+  its sheet in Todo (**+ Add a link**, **×** to remove one). In To print and Printed each one has **Copy** (to paste it
+  into your slicer) and **Open** (in the browser, for a web address). Items with links show 🔗 in the list;
+- every item can have a **filament**: tap the **Filament** row for its material (PLA, normal or matte, PETG, ABS, TPU,
+  Nylon, Wood, or **Other** to type one) and its color (or **Other** for any color). The list shows it on the item, e.g.
+  "● PETG, Orange", and the item's stripe takes the color;
 - an item in To print opens with **Printed** and **Print failed**, like a test (Print failed goes back to Todo with
-  your note).
+  your note), and **✎ Edit** to change it without printing it.
 
 Pick GitHub again to turn it back into a normal project; nothing in it is lost.
 

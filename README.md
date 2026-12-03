@@ -6,7 +6,7 @@ A to-do and ready-to-test tracker for every project you're working on, as a Home
   <img src="images/projects.jpg" alt="Your projects, with what's open in each: pick one to work on" width="200">
   <img src="images/todo.jpg" alt="A project's Todo list, with the backlog dimmed under it" width="200">
   <img src="images/add.jpg" alt="Adding an item, with a note: the sheet stays open for the next one" width="200">
-  <img src="images/print.jpg" alt="A 3D printing project's item waiting to print: its file to copy, and Printed or Print failed" width="200">
+  <img src="images/print.jpg" alt="A 3D printing project's item waiting to print: its filament, its files to copy or open, and Printed or Print failed" width="200">
 </p>
 <p>
   <img src="images/desktop.jpg" alt="On a PC: Todo, Test and Done side by side" width="820">
@@ -32,7 +32,7 @@ Keep track of what's to do and what's ready to test, per project.
 - **Todo**, **Test** and **Done** lists, and a backlog for later; one tap moves an item along, a drag reorders
 - Quick add: tap +, type, and the next one
 - Notes on any item, and 🐞 bug / ✨ feature / 📝 other (not in 3D printing projects)
-- 3D printing projects: **To print** and **Printed**, with a link to each file
+- 3D printing projects: **To print** and **Printed**, with each print's files and filament
 - Phone and PC, live on every screen
 
 [Documentation →](./project-tracker/README.md)
