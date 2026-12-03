@@ -223,8 +223,8 @@ function render() {
   $('addButton').style.setProperty('--hue', String(project.hue));   // the + takes the project's color
 }
 
-/** Opens the add sheet for the project you're on, adding to the tab you're on (Todo when you're on Done). */
-const openAdd = () => addSheet.open(current, tab);
+/** Opens the add sheet for the project you're on, adding to Todo (whichever tab you're on). */
+const openAdd = () => addSheet.open(current);
 
 // ----- moving items along, with undo -----
 

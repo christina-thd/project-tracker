@@ -1,5 +1,5 @@
 // Adding items: the round + opens a sheet for the project you're on. Type, press Enter, and it's added; the field
-// clears and stays focused, so several can go in a row. Todo or Test is picked at the top (the tab you're on, at first),
+// clears and stays focused, so several can go in a row. Todo or Test is picked at the top (Todo, at first),
 // and what it is: bug, feature or other (the last one picked, remembered on this device). "Add a note" under the field
 // opens a notes box for that item; it closes again once the item is added.
 import { sendAction } from '../shared/api.js';
@@ -132,11 +132,11 @@ export function createAddSheet({ getProjects, onAdded }) {
   }
 
   return {
-    /** Opens for a project, adding to `startStatus` (todo or test) at first. */
-    open(id, startStatus = 'todo') {
+    /** Opens for a project, adding to Todo at first. */
+    open(id) {
       projectId = id;
       if (!getProject()) return;
-      status = startStatus === 'test' ? 'test' : 'todo';
+      status = 'todo';
       kind.set(storage.get('tracker.kind'));
       input.value = '';
       links.set([]);
