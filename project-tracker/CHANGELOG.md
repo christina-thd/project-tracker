@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.1
+- Fix: link field zooms in on iPhone
+- Fix: Add a link only shows once a link is added
+- Fix: cards keep the project's color
+
 ## 2.3.0
 - Multiple links on 3D prints, each with Copy and Open
 - Adding an item always starts on Todo
