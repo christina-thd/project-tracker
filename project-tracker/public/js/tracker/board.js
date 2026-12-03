@@ -44,7 +44,7 @@ function itemHtml(item, project, now, grip = false) {
     ?`<button type="button" class="advance" data-advance="${item.id}" aria-label="${(project.print ? PRINT_ADVANCE_LABEL : ADVANCE_LABEL)[item.status]}">${icon(STATUS_ICONS[item.status])}</button>`
     : `<span class="advance done" aria-hidden="true">${icon(STATUS_ICONS.done)}</span>`;
   const note = item.note ? `<span class="has-note" title="Has notes">${icon('note')}</span>` : '';
-  const link = project.print && item.link ? `<span class="has-note" title="Has a link to the file">${icon('link')}</span>` : '';
+  const link = project.print && item.links.length ? `<span class="has-note" title="Has links to the files">${icon('link')}</span>` : '';
   // bugs and features show their emoji; "other" shows nothing, to keep the list calm
   const kind = item.kind !== DEFAULT_KIND && !project.print ?`<span class="item-kind" title="${kindOf(item.kind).label}">${kindOf(item.kind).emoji}</span>` : '';
   return `<li class="item${arrived ? ' arrived' : ''}" data-item="${item.id}" style="--hue: ${hue}">${button}

@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import {
-  cleanUrl, DEFAULT_KIND, isEmoji, isHue, KIND_IDS, MAX_ITEMS, MAX_NAME, MAX_NOTE, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, MAX_URL, pickEmoji, pickHue,
+  cleanUrl, DEFAULT_KIND, isEmoji, isHue, KIND_IDS, MAX_ITEMS, MAX_NAME, MAX_NOTE, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, MAX_URL, MAX_LINKS, pickEmoji, pickHue,
   ITEM_STATUS_IDS, pickPersonEmoji,
 } from '../../public/js/shared/tracker.js';
 
@@ -10,7 +10,8 @@ import {
  *   projects  Project[], each one person's, in the order they were added
  *   items     Item[], each in one project
  * Schema 1 had no people: its projects go to a first person, "Me" (see normalizeState). Fields added since (an item's
- * kind, rank and link, a project's print) get their defaults on load.
+ * kind, rank and links, a project's print) get their defaults on load; an item's single `link`, from before there
+ * could be several, becomes its first link.
  */
 export const SCHEMA_VERSION = 2;
 
@@ -32,6 +33,12 @@ export function cleanText(value, max, { multiline = false } = {}) {
   if (typeof value !== 'string') return '';
   const text = multiline ? value.replace(/\r\n?/g, '\n') : value.replace(/\s+/g, ' ');
   return text.trim().slice(0, max).trim();
+}
+
+/** An item's links: each one cleaned like text, the empty ones dropped, at most MAX_LINKS; [] for anything else. */
+export function cleanLinks(value) {
+  if (!Array.isArray(value)) return [];
+  return value.map((link) => cleanText(link, MAX_URL)).filter(Boolean).slice(0, MAX_LINKS);
 }
 
 /** Two names that are the same apart from case ("Garden" and "garden"). */
@@ -78,7 +85,7 @@ function normalizeItem(raw, now, projectIds) {
     projectId: raw.projectId,
     text,
     note: cleanText(raw.note, MAX_NOTE, { multiline: true }),
-    link: cleanText(raw.link, MAX_URL),
+    links: cleanLinks(Array.isArray(raw.links) ? raw.links : [raw.link]),   // from before several: its one link
     status: ITEM_STATUS_IDS.includes(raw.status) ? raw.status : 'todo',
     kind: KIND_IDS.includes(raw.kind) ? raw.kind : DEFAULT_KIND,   // from before kinds: other
     createdAt,

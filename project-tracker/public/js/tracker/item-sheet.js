@@ -1,5 +1,5 @@
-// One item: what it says, its notes, its status and kind, and in a 3D printing project the link to its file (its project
-// is shown, not changed here). Changes are kept in the sheet until Save (bottom right) sends them all; Close, swiping
+// One item: what it says, its notes, its status and kind, and in a 3D printing project the links to its files (its
+// project is shown, not changed here). Changes are kept in the sheet until Save (bottom right) sends them all; Close, swiping
 // down, back or Escape leave without saving. Delete applies right away (after a second tap); so does Move to backlog.
 // A test only gets its two answers; a done item has no kind or backlog. Their notes are there to read, not to edit.
 import { sendAction } from '../shared/api.js';
@@ -7,6 +7,7 @@ import { $, closest } from '../shared/dom.js';
 import { date } from '../shared/format.js';
 import { BACKLOG, statusLabel } from '../shared/tracker.js';
 import { icon, STATUS_ICONS } from '../ui/icons.js';
+import { createLinkList } from '../ui/link-list.js';
 import { createSheet } from '../ui/sheet.js';
 import { createKindPicker } from './kind-picker.js';
 import { toast, toastError } from '../ui/toast.js';
@@ -21,31 +22,12 @@ function fit(textarea) {
 }
 
 /**
- * Puts text on the clipboard. The direct http address has no clipboard API (it needs https), so it falls back to
- * selecting the field and the browser's copy command. Returns whether it worked.
- * @param {string} value
- * @param {HTMLInputElement} field  holds the same text
- */
-async function copy(value, field) {
-  try {
-    await navigator.clipboard.writeText(value);
-    return true;
-  } catch {
-    field.select();
-    const copied = document.execCommand('copy');
-    field.setSelectionRange(0, 0);
-    field.blur();
-    return copied;
-  }
-}
-
-/**
  * @param {{ getItem(id: string): Item | undefined, getProjects(): Project[], onDeleted(item: Item): void }} options
  */
 export function createItemSheet({ getItem, getProjects, onDeleted }) {
   const text = /** @type {HTMLTextAreaElement} */ ($('itemText'));
   const note = /** @type {HTMLTextAreaElement} */ ($('itemNote'));
-  const link = /** @type {HTMLInputElement} */ ($('itemLink'));
+  const links = createLinkList($('itemLinks'));    // 3D printing projects: the files to print, saved with Save
   const remove = $('itemDelete');
   let itemId = null;
   let status = 'todo';                             // the status picked here (saved with Save)
@@ -100,7 +82,8 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
     if (newText !== item.text) changes.text = newText;
     if (note.value.trim() !== item.note) changes.note = note.value.trim();
     if (kind.value !== item.kind) changes.kind = kind.value;
-    if (link.value.trim() !== item.link) changes.link = link.value.trim();
+    const newLinks = links.value();
+    if (newLinks.join('\n') !== item.links.join('\n')) changes.links = newLinks;
     const edited = Object.keys(changes).length > 0;
     const moved = status !== item.status;
     const project = projectOf(item);
@@ -124,7 +107,7 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
   async function undo(before, edited, moved) {
     try {
       if (edited) {
-        await sendAction({ type: 'editItem', itemId: before.id, text: before.text, note: before.note, kind: before.kind, link: before.link });
+        await sendAction({ type: 'editItem', itemId: before.id, text: before.text, note: before.note, kind: before.kind, links: before.links });
       }
       if (moved) await sendAction({ type: 'setStatus', itemId: before.id, status: before.status });
     } catch (err) {
@@ -175,13 +158,6 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
     }
     status = 'todo';
     save();
-  });
-
-  // The link to the file: copied with a tap, to paste into the slicer (or a browser)
-  $('itemLinkCopy').addEventListener('click', async () => {
-    const value = link.value.trim();
-    if (!value) return link.focus();
-    toast((await copy(value, link)) ? 'Link copied' : 'Could not copy: select the link and copy it', { icon: 'copy' });
   });
 
   text.addEventListener('input', () => fit(text));
@@ -239,11 +215,9 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       $('itemNoteView').textContent = item.note;
       $('itemPassed').innerHTML = `${icon('check')}<span>${print ? 'Printed' : 'Passed'}</span>`;
       $('itemFail').innerHTML = `${icon('undo')}<span>${print ? 'Print failed' : "Didn't pass"}</span>`;
-      // the file to print (3D printing projects): to copy, and to change except while it's waiting to print
-      $('itemLinkRow').hidden = !print || (testing && !item.link);   // waiting to print without a link: nothing to show
-      link.value = item.link;
-      link.readOnly = testing;
-      $('itemLinkCopy').innerHTML = `${icon('copy')}<span>Copy</span>`;
+      // the files to print (3D printing projects): to copy, and to change except while it's waiting to print
+      $('itemLinks').hidden = !print || (testing && !item.links.length);   // waiting to print without links: nothing to show
+      links.set(item.links, { readOnly: testing });
       $('itemFailSend').innerHTML = `${icon('back')}<span>Move to Todo</span>`;
       failText.value = '';
       showFail(false);

@@ -1,8 +1,8 @@
 import {
-  cleanUrl, DEFAULT_KIND, isEmoji, isHue, KIND_IDS, MAX_ITEMS, MAX_NAME, MAX_NOTE, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, MAX_URL, pickEmoji, pickHue,
+  cleanUrl, DEFAULT_KIND, isEmoji, isHue, KIND_IDS, MAX_ITEMS, MAX_NAME, MAX_NOTE, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, MAX_LINKS, pickEmoji, pickHue,
   ITEM_STATUS_IDS, pickPersonEmoji,
 } from '../../public/js/shared/tracker.js';
-import { cleanText, findItem, findPerson, findProject, newId, sameName } from './state.js';
+import { cleanLinks, cleanText, findItem, findPerson, findProject, newId, sameName } from './state.js';
 
 /** A rejected action. `status` is the HTTP status the API answers with. */
 export class ActionError extends Error {
@@ -50,6 +50,12 @@ function uniqueName(others, value, what, exceptId = null) {
 /** A project name: unique among that person's projects (two people can both have a "Garden"). */
 const projectName = (state, personId, value, exceptId = null) =>
   uniqueName(state.projects.filter((p) => p.personId === personId), value, 'a project', exceptId);
+
+/** An item's links as given: a list of texts, at most MAX_LINKS (cleanLinks then drops the empty ones). */
+function linkList(links) {
+  if (!Array.isArray(links) || links.some((link) => typeof link !== 'string')) throw new ActionError('links must be a list of texts');
+  if (links.filter((link) => link.trim()).length > MAX_LINKS) throw new ActionError(`At most ${MAX_LINKS} links`);
+}
 
 /** A project's link: the full address, or null for none ('' or null clears it). */
 function projectUrl(value) {
@@ -162,20 +168,21 @@ const handlers = {
   },
 
   /**
-   * Adds an item to a project, to do unless another status is given. `note`, `kind` (bug, feature…) and `link` (e.g. the
-   * file to print, as a web address or a path: any text) are optional.
+   * Adds an item to a project, to do unless another status is given. `note`, `kind` (bug, feature…) and `links` (e.g.
+   * the files to print, each a web address or a path: any text) are optional.
    */
-  addItem(state, { projectId, text, note, status, kind, link }, now) {
+  addItem(state, { projectId, text, note, status, kind, links }, now) {
     getProject(state, projectId);
     if (state.items.length >= MAX_ITEMS) throw new ActionError(`At most ${MAX_ITEMS} items: clear some done ones first`);
     const clean = cleanText(text, MAX_TEXT);
     if (!clean) throw new ActionError('text is required');
+    if (links !== undefined) linkList(links);
     const item = {
       id: newId(),
       projectId,
       text: clean,
       note: cleanText(note, MAX_NOTE, { multiline: true }),
-      link: cleanText(link, MAX_URL),
+      links: cleanLinks(links),
       status: oneOf(status ?? 'todo', ITEM_STATUS_IDS, 'status'),
       kind: oneOf(kind ?? DEFAULT_KIND, KIND_IDS, 'kind'),
       createdAt: now,
@@ -187,19 +194,20 @@ const handlers = {
   },
 
   /**
-   * Changes what an item says, its note, its kind or its link; only the fields given. An item stays in the project it
-   * was added to.
+   * Changes what an item says, its note, its kind or its links; only the fields given. An item stays in the project
+   * it was added to.
    */
-  editItem(state, { itemId, text, note, kind, link }) {
+  editItem(state, { itemId, text, note, kind, links }) {
     const item = getItem(state, itemId);
     const clean = text === undefined ? item.text : cleanText(text, MAX_TEXT);
     if (!clean) throw new ActionError('text is required');
     if (kind !== undefined) oneOf(kind, KIND_IDS, 'kind');
+    if (links !== undefined) linkList(links);
     // all checked: change it
     item.text = clean;
     if (note !== undefined) item.note = cleanText(note, MAX_NOTE, { multiline: true });
     if (kind !== undefined) item.kind = kind;
-    if (link !== undefined) item.link = cleanText(link, MAX_URL);
+    if (links !== undefined) item.links = cleanLinks(links);
   },
 
   setStatus(state, { itemId, status }, now) {

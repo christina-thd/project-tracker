@@ -119,9 +119,8 @@
           <input type="text" class="text-input" id="addText" maxlength="300" enterkeyhint="send" spellcheck="true" aria-label="New item">
           <button type="submit" class="add-send" id="addSend" aria-label="Add"></button>
         </div>
-        <!-- 3D printing projects: the file to print (optional) -->
-        <input type="text" class="text-input add-link" id="addLink" maxlength="300" autocomplete="off" autocapitalize="off"
-          spellcheck="false" enterkeyhint="send" placeholder="Link to the file to print (optional)" aria-label="Link to the file to print" hidden>
+        <!-- 3D printing projects: the files to print (optional; js/ui/link-list.js) -->
+        <div class="link-list" id="addLinks" hidden></div>
         <button type="button" class="add-note-toggle" id="addNoteToggle" aria-expanded="false" aria-controls="addNote"></button>
         <textarea class="item-note-input add-note" id="addNote" rows="2" maxlength="2000" hidden
           placeholder="Notes: how to test it, links, anything…" aria-label="Notes"></textarea>
@@ -141,12 +140,8 @@
       </div>
       <div class="sheet-body">
         <textarea class="item-text-input" id="itemText" rows="1" maxlength="300" aria-label="What"></textarea>
-        <!-- 3D printing projects: the file to print, ready to copy -->
-        <div class="link-field" id="itemLinkRow" hidden>
-          <input type="text" id="itemLink" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false"
-            enterkeyhint="done" placeholder="Link to the file to print" aria-label="Link to the file to print">
-          <button type="button" class="link-copy" id="itemLinkCopy"></button>
-        </div>
+        <!-- 3D printing projects: the files to print, each ready to copy (js/ui/link-list.js) -->
+        <div class="link-list" id="itemLinks" hidden></div>
         <!-- a test only gets its two answers, and a done item no kind or backlog: their notes are there to read
              (js/tracker/item-sheet.js) -->
         <p class="item-note-view" id="itemNoteView" hidden></p>

@@ -8,11 +8,11 @@
  *   print: boolean, createdAt: number }} Project
  *   emoji: what marks the project (header, project list); hue: its color (item stripe, the + button);
  *   url: its repository (e.g. on GitHub), opened from the header; null when it has none;
- *   print: a 3D printing project (lists named for printing, a link to the file on every item)
+ *   print: a 3D printing project (lists named for printing, links to the files on every item)
  * @typedef {'bug' | 'feature' | 'other'} Kind
- * @typedef {{ id: string, projectId: string, text: string, note: string, link: string, status: Status, kind: Kind,
+ * @typedef {{ id: string, projectId: string, text: string, note: string, links: string[], status: Status, kind: Kind,
  *   createdAt: number, movedAt: number, rank: number }} Item
- *   link: the file to print (3D printing projects), a web address or a path; '' for none;
+ *   links: the files to print (3D printing projects), each a web address or a path; [] for none;
  *   movedAt: when it got its current status; rank: its place in its list, lowest first (-movedAt until it's dragged
  *   somewhere else, so new and just-moved items come first)
  */
@@ -66,6 +66,7 @@ export const kindOf = (kind) => KINDS.find((k) => k.id === kind) ?? KINDS.find((
 
 export const MAX_NAME = 40;
 export const MAX_URL = 300;
+export const MAX_LINKS = 10;                       // links to files on one item (3D printing projects)
 export const MAX_PEOPLE = 20;
 export const MAX_TEXT = 300;
 export const MAX_NOTE = 2000;

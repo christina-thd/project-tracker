@@ -7,6 +7,7 @@ import { $, closest, escapeHtml } from '../shared/dom.js';
 import { storage } from '../shared/storage.js';
 import { statusLabel } from '../shared/tracker.js';
 import { icon } from '../ui/icons.js';
+import { createLinkList } from '../ui/link-list.js';
 import { createSheet } from '../ui/sheet.js';
 import { createKindPicker } from './kind-picker.js';
 import { toastError } from '../ui/toast.js';
@@ -22,7 +23,7 @@ const PRINT_PLACEHOLDER = { todo: 'Next thing to do…', test: 'Next thing to pr
 export function createAddSheet({ getProjects, onAdded }) {
   const input = /** @type {HTMLInputElement} */ ($('addText'));
   const note = /** @type {HTMLTextAreaElement} */ ($('addNote'));
-  const link = /** @type {HTMLInputElement} */ ($('addLink'));   // 3D printing projects: the file to print
+  const links = createLinkList($('addLinks'), { copy: false });   // 3D printing projects: the files to print
   const noteToggle = $('addNoteToggle');
   let projectId = null;                            // the project it was opened for: always adds there
   let status = 'todo';
@@ -56,7 +57,7 @@ export function createAddSheet({ getProjects, onAdded }) {
       button.setAttribute('aria-checked', String(selected));
     }
     input.placeholder = project?.print ? PRINT_PLACEHOLDER[status] : PLACEHOLDER[status];
-    link.hidden = !project?.print;
+    $('addLinks').hidden = !project?.print;
     $('addKind').hidden = Boolean(project?.print);   // 3D printing projects have no bug / feature / other
     if (!$('addSend').classList.contains('added')) $('addSend').innerHTML = icon('plus');
   }
@@ -95,11 +96,11 @@ export function createAddSheet({ getProjects, onAdded }) {
     sending = true;
     try {
       await sendAction({
-        type: 'addItem', projectId: project.id, text, note: note.value, link: project.print ? link.value : '', status,
+        type: 'addItem', projectId: project.id, text, note: note.value, links: project.print ? links.value() : [], status,
         kind: project.print ? 'other' : kind.value,
       });
       input.value = '';
-      link.value = '';
+      links.set([]);
       showNote(false);
       note.style.height = '';
       showAdded(text);
@@ -138,7 +139,7 @@ export function createAddSheet({ getProjects, onAdded }) {
       status = startStatus === 'test' ? 'test' : 'todo';
       kind.set(storage.get('tracker.kind'));
       input.value = '';
-      link.value = '';
+      links.set([]);
       showNote(false);
       showHint();
       render();

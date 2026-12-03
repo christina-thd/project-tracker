@@ -242,14 +242,14 @@ function advance(itemId) {
     .catch(toastError);
 }
 
-/** After deleting an item: Undo adds it back (as a new item, with the same text, notes, link and status). */
+/** After deleting an item: Undo adds it back (as a new item, with the same text, notes, links and status). */
 function offerRestore(item) {
   toast('Deleted', {
     icon: 'trash',
     action: {
       label: 'Undo',
       run: () => sendAction({
-        type: 'addItem', projectId: item.projectId, text: item.text, note: item.note, link: item.link, status: item.status, kind: item.kind,
+        type: 'addItem', projectId: item.projectId, text: item.text, note: item.note, links: item.links, status: item.status, kind: item.kind,
       }).catch(toastError),
     },
   });

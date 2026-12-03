@@ -473,6 +473,22 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 }
 .link-copy svg.icon { width: 15px; height: 15px; }
 .link-copy:active { transform: scale(0.95); }
+/* several links (js/ui/link-list.js): a row each, × to remove one while editing, and "Add a link" */
+.link-list { display: flex; flex-direction: column; gap: 6px; }
+.link-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--faint); }
+.link-remove svg.icon { width: 15px; height: 15px; }
+.link-list.read-only .link-remove { display: none; }
+.link-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 2px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.link-add svg.icon { width: 15px; height: 15px; }
 .item-sheet.testing .item-text-input { pointer-events: none; }
 .item-note-view {
   margin: 0;
@@ -527,7 +543,6 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 .add-sheet .sheet-title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .add-row { display: flex; gap: 8px; }
 .add-row .text-input { flex: 1; min-width: 0; }
-.add-link { font-size: 13px; }                     /* 3D printing projects: the file to print */
 .add-send {
   display: grid;
   place-items: center;
