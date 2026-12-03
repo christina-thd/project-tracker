@@ -3,7 +3,7 @@
 import { $, closest, escapeHtml } from '../shared/dom.js';
 import { ago } from '../shared/format.js';
 import { storage } from '../shared/storage.js';
-import { BACKLOG, DEFAULT_KIND, kindOf, nextStatus, STATUS_IDS } from '../shared/tracker.js';
+import { BACKLOG, DEFAULT_KIND, kindOf, filamentName, nextStatus, STATUS_IDS } from '../shared/tracker.js';
 import { icon, STATUS_ICONS } from '../ui/icons.js';
 import { isDragging } from './reorder.js';
 
@@ -44,11 +44,17 @@ function itemHtml(item, project, now, grip = false) {
     ?`<button type="button" class="advance" data-advance="${item.id}" aria-label="${(project.print ? PRINT_ADVANCE_LABEL : ADVANCE_LABEL)[item.status]}">${icon(STATUS_ICONS[item.status])}</button>`
     : `<span class="advance done" aria-hidden="true">${icon(STATUS_ICONS.done)}</span>`;
   const note = item.note ? `<span class="has-note" title="Has notes">${icon('note')}</span>` : '';
-  const link = project.print && item.link ? `<span class="has-note" title="Has a link to the file">${icon('link')}</span>` : '';
+  const link = project.print && item.links.length ? `<span class="has-note" title="Has links to the files">${icon('link')}</span>` : '';
+  // a print's filament: its material and color in words with a dot in the color, and the item's stripe in that color,
+  // to spot it at a glance
+  const filament = project.print ? item.color : '';
+  const named = project.print ? filamentName(item) : '';
+  const color = named
+    ? `<span class="item-color">${filament ? `<span class="color-dot" style="--swatch: ${filament}"></span>` : ''}${escapeHtml(named)}</span>` : '';
   // bugs and features show their emoji; "other" shows nothing, to keep the list calm
   const kind = item.kind !== DEFAULT_KIND && !project.print ?`<span class="item-kind" title="${kindOf(item.kind).label}">${kindOf(item.kind).emoji}</span>` : '';
-  return `<li class="item${arrived ? ' arrived' : ''}" data-item="${item.id}" style="--hue: ${hue}">${button}
-    <div class="item-body"><p class="item-text">${escapeHtml(item.text)}</p><div class="item-meta">${kind}${link}${note}<time>${ago(item.movedAt, now)}</time></div></div>${grip
+  return `<li class="item${arrived ? ' arrived' : ''}" data-item="${item.id}" style="--hue: ${hue}${filament ? `; --stripe: ${filament}` : ''}">${button}
+    <div class="item-body"><p class="item-text">${escapeHtml(item.text)}</p><div class="item-meta">${color}${kind}${link}${note}<time>${ago(item.movedAt, now)}</time></div></div>${grip
     ? `<button type="button" class="grip" data-grip aria-label="Drag to reorder">${icon('grip')}</button>` : ''}</li>`;
 }
 

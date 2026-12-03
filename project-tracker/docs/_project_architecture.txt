@@ -28,7 +28,7 @@ project-tracker/                   Home Assistant add-on containing the app
 │   └── js/
 │       ├── app.js                 entry: latest view, who and what you're looking at, the three screens, wiring
 │       ├── shared/  tracker.js (statuses, limits, colors, emoji; used by the server too), api, dom, format, storage
-│       ├── ui/      back, sheet, emoji-picker, confirm, viewport, toast, icons
+│       ├── ui/      back, sheet, emoji-picker, confirm, discard, link-list, filament-picker, viewport, toast, icons
 │       └── tracker/ home (who's this?), person-sheet, kind-picker, board, clear-done, project-list, switcher, add-sheet,
 │                    item-sheet, project-sheet, reorder
 ├── test/                          automated tests (Node's built-in runner, no extra deps):

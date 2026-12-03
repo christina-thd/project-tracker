@@ -1,5 +1,5 @@
 // Adding items: the round + opens a sheet for the project you're on. Type, press Enter, and it's added; the field
-// clears and stays focused, so several can go in a row. Todo or Test is picked at the top (the tab you're on, at first),
+// clears and stays focused, so several can go in a row. Todo or Test is picked at the top (Todo, at first),
 // and what it is: bug, feature or other (the last one picked, remembered on this device). "Add a note" under the field
 // opens a notes box for that item; it closes again once the item is added.
 import { sendAction } from '../shared/api.js';
@@ -7,6 +7,8 @@ import { $, closest, escapeHtml } from '../shared/dom.js';
 import { storage } from '../shared/storage.js';
 import { statusLabel } from '../shared/tracker.js';
 import { icon } from '../ui/icons.js';
+import { createFilamentPicker } from '../ui/filament-picker.js';
+import { createLinkList } from '../ui/link-list.js';
 import { createSheet } from '../ui/sheet.js';
 import { createKindPicker } from './kind-picker.js';
 import { toastError } from '../ui/toast.js';
@@ -22,7 +24,8 @@ const PRINT_PLACEHOLDER = { todo: 'Next thing to do…', test: 'Next thing to pr
 export function createAddSheet({ getProjects, onAdded }) {
   const input = /** @type {HTMLInputElement} */ ($('addText'));
   const note = /** @type {HTMLTextAreaElement} */ ($('addNote'));
-  const link = /** @type {HTMLInputElement} */ ($('addLink'));   // 3D printing projects: the file to print
+  const links = createLinkList($('addLinks'), { copy: false });   // 3D printing projects: the files to print
+  const filament = createFilamentPicker($('addFilament'));   // and the filament (kept for the next one)
   const noteToggle = $('addNoteToggle');
   let projectId = null;                            // the project it was opened for: always adds there
   let status = 'todo';
@@ -37,7 +40,11 @@ export function createAddSheet({ getProjects, onAdded }) {
     $('addHint').classList.remove('added');
   }
 
-  const sheet = createSheet($('addLayer'), { onClose: () => input.blur() });
+  const sheet = createSheet($('addLayer'), {
+    onClose: () => input.blur(),
+    // typed and not added yet: closing asks to discard it first
+    isDirty: () => Boolean(input.value.trim() || note.value.trim() || links.value().length),
+  });
   const kind = createKindPicker($('addKind'), {
     onPick: (picked) => {
       storage.set('tracker.kind', picked);
@@ -56,7 +63,8 @@ export function createAddSheet({ getProjects, onAdded }) {
       button.setAttribute('aria-checked', String(selected));
     }
     input.placeholder = project?.print ? PRINT_PLACEHOLDER[status] : PLACEHOLDER[status];
-    link.hidden = !project?.print;
+    $('addLinks').hidden = !project?.print;
+    $('addFilament').hidden = !project?.print;
     $('addKind').hidden = Boolean(project?.print);   // 3D printing projects have no bug / feature / other
     if (!$('addSend').classList.contains('added')) $('addSend').innerHTML = icon('plus');
   }
@@ -95,11 +103,11 @@ export function createAddSheet({ getProjects, onAdded }) {
     sending = true;
     try {
       await sendAction({
-        type: 'addItem', projectId: project.id, text, note: note.value, link: project.print ? link.value : '', status,
+        type: 'addItem', projectId: project.id, text, note: note.value, links: project.print ? links.value() : [], ...(project.print ? filament.value : {}), status,
         kind: project.print ? 'other' : kind.value,
       });
       input.value = '';
-      link.value = '';
+      links.set([]);
       showNote(false);
       note.style.height = '';
       showAdded(text);
@@ -131,14 +139,15 @@ export function createAddSheet({ getProjects, onAdded }) {
   }
 
   return {
-    /** Opens for a project, adding to `startStatus` (todo or test) at first. */
-    open(id, startStatus = 'todo') {
+    /** Opens for a project, adding to Todo at first. */
+    open(id) {
       projectId = id;
       if (!getProject()) return;
-      status = startStatus === 'test' ? 'test' : 'todo';
+      status = 'todo';
       kind.set(storage.get('tracker.kind'));
       input.value = '';
-      link.value = '';
+      links.set([]);
+      filament.set();
       showNote(false);
       showHint();
       render();

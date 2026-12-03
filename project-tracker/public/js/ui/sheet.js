@@ -2,7 +2,8 @@
 //   <div class="layer" hidden><div class="backdrop" data-close></div><section class="sheet">…</section></div>
 // Sheets can stack (a project's sheet opens on top of the project list); the back button, or closeTopSheet(),
 // closes the top one.
-// [data-close] closes it on tap; dragging [data-drag] (its top) down far enough, or flicking it, does too.
+// [data-close] closes it on tap; dragging [data-drag] (its top) down far enough, or flicking it, does too. A sheet with
+// unsaved changes asks "Discard changes?" before any of those (and the back button) closes it.
 import { closest } from '../shared/dom.js';
 import { goBack, pushBack } from './back.js';
 
@@ -80,14 +81,25 @@ function enableDragToClose(panel, close) {
   }, true);
 }
 
+// Asks before throwing away what was typed (js/ui/discard.js); set by setDiscardQuestion, to keep this file free of it
+let askToDiscard = async () => true;
+/** @param {() => Promise<boolean>} ask  resolves true to discard, false to keep editing */
+export function setDiscardQuestion(ask) {
+  askToDiscard = ask;
+}
+
 /**
  * @param {HTMLElement} layer
- * @param {{ onClose?: () => void }} [options]  onClose: called when it starts closing
+ * @param {{ onClose?: () => void, isDirty?: () => boolean }} [options]
+ *   onClose: called when it starts closing
+ *   isDirty: something changed and not saved yet: closing it by hand (Close, a swipe, back, Escape) asks to discard it
+ *   first. close() itself, after saving or deleting, doesn't ask.
  */
-export function createSheet(layer, { onClose } = {}) {
+export function createSheet(layer, { onClose, isDirty } = {}) {
   const panel = /** @type {HTMLElement} */ (layer.querySelector('.sheet'));
   let isOpen = false;
   let closing = false;              // going back is asynchronous: don't go back twice
+  let asking = false;               // "Discard changes?" is open on top
 
   function hide() {
     isOpen = false;
@@ -105,6 +117,30 @@ export function createSheet(layer, { onClose } = {}) {
     onClose?.();
   }
 
+  /** Unsaved changes: asks first, and closes only once they're discarded (keep editing: it stays as it is). */
+  async function closeByHand() {
+    if (!isOpen || closing || asking) return;
+    if (!isDirty?.()) return sheet.close();
+    asking = true;
+    panel.style.transform = '';                     // a swipe that let go springs back while it asks
+    const discard = await askToDiscard();
+    asking = false;
+    if (discard) sheet.close();
+  }
+
+  // The back button has already gone back past the sheet's entry when this runs: with unsaved changes it puts the
+  // entry back and asks, instead of closing. Right after, not now: js/ui/back.js is still going through its entries.
+  function onBack() {
+    if (!closing && isDirty?.()) {
+      setTimeout(() => {
+        pushBack(onBack);
+        closeByHand();
+      }, 0);
+      return;
+    }
+    hide();
+  }
+
   const sheet = {
     get isOpen() {
       return isOpen;
@@ -115,30 +151,33 @@ export function createSheet(layer, { onClose } = {}) {
       isOpen = true;
       if (open++ === 0) lockPage();
       stack.push(sheet);
-      pushBack(hide);
+      pushBack(onBack);
       panel.style.transform = '';
       layer.hidden = false;
       void panel.offsetHeight;                      // apply the closed position first, so it slides in
       layer.classList.add('open');
     },
 
-    /** Closes through history, so the entry added by open() goes away too. */
+    /** Closes through history, so the entry added by open() goes away too. Doesn't ask (after saving, deleting…). */
     close() {
       if (!isOpen || closing) return;
       closing = true;
       goBack();
     },
+
+    /** Closes as Close, a swipe or Escape do: asks first when there are unsaved changes. */
+    closeByHand,
   };
 
   layer.addEventListener('click', (e) => {
-    if (closest(e, '[data-close]')) sheet.close();
+    if (closest(e, '[data-close]')) closeByHand();
   });
-  enableDragToClose(panel, () => sheet.close());
+  enableDragToClose(panel, closeByHand);
 
   return sheet;
 }
 
-/** Closes the sheet on top, if one is open (Escape on a PC). Safe to call repeatedly: one close at a time. */
+/** Closes the sheet on top, if one is open (Escape on a PC); asks first when it has unsaved changes. */
 export function closeTopSheet() {
-  stack.at(-1)?.close();
+  stack.at(-1)?.closeByHand();
 }

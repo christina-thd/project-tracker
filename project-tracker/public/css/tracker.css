@@ -310,7 +310,7 @@ body.offline .offline-badge { display: inline-flex; }
   padding: 8px 12px 8px 8px;
   border-radius: 11px;
   border: 1px solid var(--line);
-  border-left: 3px solid hsl(var(--hue) 80% 68%);   /* the project's color */
+  border-left: 3px solid var(--stripe, hsl(var(--hue) 80% 68%));   /* the project's color, or a print's filament */
   background: var(--surface);
   cursor: pointer;
   transition: background 160ms;
@@ -459,20 +459,101 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 }
 .link-field input::placeholder { color: var(--faint); }
 .link-field input:read-only { color: var(--muted); }
+/* Copy and Open (a link): round icon buttons, to leave the link room */
 .link-copy {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--accent);
+}
+.link-copy svg.icon { width: 16px; height: 16px; }
+.link-copy:active { transform: scale(0.95); }
+/* a print's filament (js/ui/filament-picker.js): a row that shows the one picked and opens the Filament sheet */
+.filament-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 10px 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.filament-row-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.filament-row-value { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.filament-row svg.icon { width: 16px; height: 16px; }
+.filament-row-value svg.icon { color: var(--faint); }
+/* the Filament sheet: materials in a grid, and colors with their names under them */
+.materials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.filament-finish { font-size: 13px; }
+.material {
+  padding: 11px 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 160ms, transform 120ms var(--ease);
+}
+.material.selected { background: var(--accent); color: var(--accent-ink); }
+.material:active { transform: scale(0.96); }
+.named-colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 4px; }
+.named-color {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.named-color[aria-checked="true"], .named-color:has(.selected) { color: var(--ink); }
+.named-color .swatch { width: 36px; height: 36px; }
+.named-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.swatch {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);    /* black and white show on the dark sheet too */
+  cursor: pointer;
+  transition: box-shadow 160ms, transform 120ms var(--ease);
+}
+.swatch.selected { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.swatch:active { transform: scale(0.9); }
+/* none: an empty circle with a slash; another color: a rainbow (then the color picked) that opens the color picker */
+.swatch.none { background: linear-gradient(135deg, transparent 45%, var(--faint) 45% 55%, transparent 55%); }
+.swatch.other { background: var(--swatch, conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935)); }
+.color-chip, .item-color { display: inline-flex; align-items: center; gap: 6px; }
+.color-chip { color: var(--muted); font-size: 13px; font-weight: 600; }
+.color-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+.item-color { color: var(--muted); font-weight: 600; }
+.item-color .color-dot { width: 11px; height: 11px; }
+
+/* several links (js/ui/link-list.js): a row each, × to remove one while editing, and "Add a link" */
+.link-list { display: flex; flex-direction: column; gap: 6px; }
+.link-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; color: var(--faint); }
+.link-remove svg.icon { width: 15px; height: 15px; }
+/* while editing a link (Todo) it's just the link and ×; Copy and Open are for printing (To print, Printed: read-only) */
+.link-list.read-only .link-remove, .link-list:not(.read-only) .link-copy { display: none; }
+.link-add {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  flex: none;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--surface-3);
+  align-self: flex-start;
+  padding: 2px;
   color: var(--accent);
   font-size: 13px;
   font-weight: 600;
 }
-.link-copy svg.icon { width: 15px; height: 15px; }
-.link-copy:active { transform: scale(0.95); }
+.link-add svg.icon { width: 15px; height: 15px; }
 .item-sheet.testing .item-text-input { pointer-events: none; }
 .item-note-view {
   margin: 0;
@@ -527,7 +608,6 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 .add-sheet .sheet-title span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .add-row { display: flex; gap: 8px; }
 .add-row .text-input { flex: 1; min-width: 0; }
-.add-link { font-size: 13px; }                     /* 3D printing projects: the file to print */
 .add-send {
   display: grid;
   place-items: center;
@@ -610,6 +690,10 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 }
 .sheet-title { flex: 1; margin: 0; font-size: 16px; font-weight: 700; }
 .sheet-close { margin-left: auto; padding: 6px 4px; color: var(--accent); font-size: 14px; font-weight: 600; }
+/* Edit, next to Close on a test (js/tracker/item-sheet.js): Close stays at the far right */
+.sheet-edit { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 4px; color: var(--accent); font-size: 14px; font-weight: 600; }
+.sheet-edit svg.icon { width: 15px; height: 15px; }
+.sheet-edit:not([hidden]) + .sheet-close { margin-left: 14px; }
 
 .sheet-body {
   display: flex;
@@ -734,6 +818,21 @@ body.reordering { -webkit-user-select: none; user-select: none; cursor: grabbing
 .project-type svg.icon { width: 14px; height: 14px; }
 /* a 3D printing project has no GitHub repo (js/tracker/project-sheet.js) */
 .printing :is(label[for="projectUrl"], .repo-field) { display: none; }
+
+/* "Discard changes?" (js/ui/discard.js): a small card in the middle of the screen that fades in, not a sheet */
+#discardLayer { justify-content: center; padding: 0 24px; }
+.discard-sheet {
+  max-width: 320px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.9);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+#discardLayer.open .discard-sheet { opacity: 1; transform: none; }
+.discard-sheet .sheet-body { gap: 18px; padding: 22px 18px 18px; text-align: center; }
+.discard-sheet .item-actions > .pill { flex: 1; justify-content: center; }
 
 /* type-the-name confirmation (js/ui/confirm.js) */
 .confirm-text { margin: 0; line-height: 1.45; }

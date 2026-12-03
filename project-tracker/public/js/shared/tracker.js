@@ -8,11 +8,13 @@
  *   print: boolean, createdAt: number }} Project
  *   emoji: what marks the project (header, project list); hue: its color (item stripe, the + button);
  *   url: its repository (e.g. on GitHub), opened from the header; null when it has none;
- *   print: a 3D printing project (lists named for printing, a link to the file on every item)
+ *   print: a 3D printing project (lists named for printing, links to the files on every item)
  * @typedef {'bug' | 'feature' | 'other'} Kind
- * @typedef {{ id: string, projectId: string, text: string, note: string, link: string, status: Status, kind: Kind,
- *   createdAt: number, movedAt: number, rank: number }} Item
- *   link: the file to print (3D printing projects), a web address or a path; '' for none;
+ * @typedef {{ id: string, projectId: string, text: string, note: string, links: string[], material: string, color: string, status: Status,
+ *   kind: Kind, createdAt: number, movedAt: number, rank: number }} Item
+ *   links: the files to print (3D printing projects), each a web address or a path; [] for none;
+ *   material, color: the filament to print it in (3D printing projects): a PRINT_MATERIALS one (or another typed in)
+ *   and a "#rrggbb"; '' for none;
  *   movedAt: when it got its current status; rank: its place in its list, lowest first (-movedAt until it's dragged
  *   somewhere else, so new and just-moved items come first)
  */
@@ -66,6 +68,37 @@ export const kindOf = (kind) => KINDS.find((k) => k.id === kind) ?? KINDS.find((
 
 export const MAX_NAME = 40;
 export const MAX_URL = 300;
+export const MAX_LINKS = 10;                       // links to files on one item (3D printing projects)
+
+/** Filament colors to pick from for a print (3D printing projects); any other "#rrggbb" can be picked too. */
+export const PRINT_COLORS = Object.freeze([
+  { hex: '#f4f4f2', name: 'White' },
+  { hex: '#1c1c1e', name: 'Black' },
+  { hex: '#8e939b', name: 'Grey' },
+  { hex: '#e53935', name: 'Red' },
+  { hex: '#fb8c00', name: 'Orange' },
+  { hex: '#fdd835', name: 'Yellow' },
+  { hex: '#43a047', name: 'Green' },
+  { hex: '#1e88e5', name: 'Blue' },
+  { hex: '#8e24aa', name: 'Purple' },
+  { hex: '#ec6fa8', name: 'Pink' },
+  { hex: '#8d6e63', name: 'Brown' },
+]);
+
+/** Filament materials to pick from for a print (3D printing projects); PLA comes normal or matte. */
+export const PRINT_MATERIALS = Object.freeze(['PLA', 'PLA Matte', 'PETG', 'ABS', 'TPU', 'Nylon', 'Wood']);
+
+/** A print's material: one of PRINT_MATERIALS, any other one typed in (at most this long), or '' for none. */
+export const MAX_MATERIAL = 20;
+
+/** A print's filament in words: "PETG, Orange", "PLA", "Orange", or '' for none. */
+export const filamentName = ({ material, color }) => [material, color && printColorName(color)].filter(Boolean).join(', ');
+
+/** A print's color: "#rrggbb" (lower case), or '' for none. */
+export const isPrintColor = (value) => value === '' || (typeof value === 'string' && /^#[0-9a-f]{6}$/.test(value));
+
+/** A color's name: one from the list, or the color itself. */
+export const printColorName = (hex) => PRINT_COLORS.find((c) => c.hex === hex)?.name ?? hex;
 export const MAX_PEOPLE = 20;
 export const MAX_TEXT = 300;
 export const MAX_NOTE = 2000;

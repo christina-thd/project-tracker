@@ -9,7 +9,7 @@ from your phone, and just as usable from a PC.
 - **Todo**, **Test** and **Done** lists, and a backlog for later; one tap moves an item along, a drag reorders
 - Quick add: tap +, type, and the next one
 - Notes on any item, and 🐞 bug / ✨ feature / 📝 other (not in 3D printing projects)
-- 3D printing projects: **To print** and **Printed**, with a link to each file
+- 3D printing projects: **To print** and **Printed**, with each print's files and filament
 - Phone and PC, live on every screen
 
 ## Installation

@@ -16,6 +16,7 @@ import { createProjectSheet } from './tracker/project-sheet.js';
 import { wireReorder } from './tracker/reorder.js';
 import { createSwitcher, renderProjectButton } from './tracker/switcher.js';
 import { goBack, pushBack } from './ui/back.js';
+import './ui/discard.js';                        // "Discard changes?" before closing a sheet with unsaved changes
 import { addStatusIcons, icon } from './ui/icons.js';
 import { closeTopSheet } from './ui/sheet.js';
 import { toast, toastError } from './ui/toast.js';
@@ -223,8 +224,8 @@ function render() {
   $('addButton').style.setProperty('--hue', String(project.hue));   // the + takes the project's color
 }
 
-/** Opens the add sheet for the project you're on, adding to the tab you're on (Todo when you're on Done). */
-const openAdd = () => addSheet.open(current, tab);
+/** Opens the add sheet for the project you're on, adding to Todo (whichever tab you're on). */
+const openAdd = () => addSheet.open(current);
 
 // ----- moving items along, with undo -----
 
@@ -242,14 +243,14 @@ function advance(itemId) {
     .catch(toastError);
 }
 
-/** After deleting an item: Undo adds it back (as a new item, with the same text, notes, link and status). */
+/** After deleting an item: Undo adds it back (as a new item, with the same text, notes, links, filament and status). */
 function offerRestore(item) {
   toast('Deleted', {
     icon: 'trash',
     action: {
       label: 'Undo',
       run: () => sendAction({
-        type: 'addItem', projectId: item.projectId, text: item.text, note: item.note, link: item.link, status: item.status, kind: item.kind,
+        type: 'addItem', projectId: item.projectId, text: item.text, note: item.note, links: item.links, material: item.material, color: item.color, status: item.status, kind: item.kind,
       }).catch(toastError),
     },
   });

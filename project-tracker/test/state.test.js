@@ -17,11 +17,21 @@ test('a saved tracker comes back as it was', () => {
     people: [{ id: 'ab', name: 'Chris', emoji: '🦊', createdAt: NOW - 20 }],
     projects: [{ id: 'aa', personId: 'ab', name: 'Website', emoji: '🚀', hue: 230, url: 'https://github.com/me/site', print: true, createdAt: NOW - 10 }],
     items: [
-      { id: 'bb', projectId: 'aa', text: 'Fix', note: 'a\nb', link: 'https://example.com/a.stl', status: 'test', kind: 'bug', createdAt: NOW - 5, movedAt: NOW - 1, rank: 3 },
-      { id: 'cd', projectId: 'aa', text: 'Later', note: '', link: '', status: 'backlog', kind: 'other', createdAt: NOW - 5, movedAt: NOW - 2, rank: -(NOW - 2) },
+      { id: 'bb', projectId: 'aa', text: 'Fix', note: 'a\nb', links: ['https://example.com/a.stl', 'https://example.com/b.stl'], material: 'PETG', color: '#1e88e5', status: 'test', kind: 'bug', createdAt: NOW - 5, movedAt: NOW - 1, rank: 3 },
+      { id: 'cd', projectId: 'aa', text: 'Later', note: '', links: [], material: '', color: '', status: 'backlog', kind: 'other', createdAt: NOW - 5, movedAt: NOW - 2, rank: -(NOW - 2) },
     ],
   };
   assert.deepEqual(normalizeState(structuredClone(saved), NOW), saved);
+});
+
+test('an item saved with one link (before there could be several) keeps it as its first', () => {
+  const state = normalizeState({
+    people: [{ id: 'a1', name: 'Chris' }],
+    projects: [{ id: 'aa', personId: 'a1', name: 'Prints', print: true }],
+    items: [{ id: 'b1', projectId: 'aa', text: 'Clip', link: ' https://example.com/clip.3mf ' }, { id: 'b2', projectId: 'aa', text: 'None', link: '' }],
+  }, NOW);
+  assert.deepEqual(state.items.map((i) => i.links), [['https://example.com/clip.3mf'], []]);
+  assert.ok(state.items.every((i) => !('link' in i)));
 });
 
 test('items saved before reordering keep their order: newest move first', () => {
