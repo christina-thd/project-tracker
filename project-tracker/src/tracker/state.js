@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import {
   cleanUrl, DEFAULT_KIND, isEmoji, isHue, KIND_IDS, MAX_ITEMS, MAX_NAME, MAX_NOTE, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, MAX_URL, MAX_LINKS, pickEmoji, pickHue,
-  ITEM_STATUS_IDS, pickPersonEmoji,
+  ITEM_STATUS_IDS, isPrintColor, MAX_MATERIAL, pickPersonEmoji,
 } from '../../public/js/shared/tracker.js';
 
 /**
@@ -10,7 +10,7 @@ import {
  *   projects  Project[], each one person's, in the order they were added
  *   items     Item[], each in one project
  * Schema 1 had no people: its projects go to a first person, "Me" (see normalizeState). Fields added since (an item's
- * kind, rank and links, a project's print) get their defaults on load; an item's single `link`, from before there
+ * kind, rank, links, material and color, a project's print) get their defaults on load; an item's single `link`, from before there
  * could be several, becomes its first link.
  */
 export const SCHEMA_VERSION = 2;
@@ -86,6 +86,8 @@ function normalizeItem(raw, now, projectIds) {
     text,
     note: cleanText(raw.note, MAX_NOTE, { multiline: true }),
     links: cleanLinks(Array.isArray(raw.links) ? raw.links : [raw.link]),   // from before several: its one link
+    material: cleanText(raw.material, MAX_MATERIAL),
+    color: typeof raw.color === 'string' && isPrintColor(raw.color.toLowerCase()) ? raw.color.toLowerCase() : '',
     status: ITEM_STATUS_IDS.includes(raw.status) ? raw.status : 'todo',
     kind: KIND_IDS.includes(raw.kind) ? raw.kind : DEFAULT_KIND,   // from before kinds: other
     createdAt,

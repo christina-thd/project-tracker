@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  cleanUrl, EMOJIS, firstEmoji, githubRepo, githubUrl, HUES, isEmoji, isOpen, MAX_ITEMS, MAX_LINKS, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, nextStatus, PERSON_EMOJIS, pickEmoji,
-  statusLabel,
+  cleanUrl, EMOJIS, firstEmoji, githubRepo, githubUrl, HUES, isEmoji, isOpen, MAX_ITEMS, MAX_LINKS, MAX_MATERIAL, MAX_PEOPLE, MAX_PROJECTS, MAX_TEXT, nextStatus, PERSON_EMOJIS, pickEmoji,
+  filamentName, PRINT_COLORS, printColorName, statusLabel,
 } from '../public/js/shared/tracker.js';
 import { ACTION_TYPES, ActionError, applyAction } from '../src/tracker/actions.js';
 import { createInitialState } from '../src/tracker/state.js';
@@ -137,7 +137,7 @@ test('items are added to do by default, or as ready to test', () => {
   const { state, projectId } = setup();
   const { itemId } = act(state, { type: 'addItem', projectId, text: '  Fix   the login  ' });
   act(state, { type: 'addItem', projectId, text: 'Dark mode', status: 'test', note: 'Settings → Theme' });
-  assert.deepEqual(state.items[0], { id: itemId, projectId, text: 'Fix the login', note: '', links: [], status: 'todo', kind: 'other', createdAt: T0, movedAt: T0, rank: -T0 });
+  assert.deepEqual(state.items[0], { id: itemId, projectId, text: 'Fix the login', note: '', links: [], material: '', color: '', status: 'todo', kind: 'other', createdAt: T0, movedAt: T0, rank: -T0 });
   assert.equal(state.items[1].status, 'test');
   assert.equal(state.items[1].note, 'Settings → Theme');
 });
@@ -344,6 +344,36 @@ test('a 3D printing project: off by default, switched on and off; its items keep
   rejects(state, { type: 'editItem', itemId, links: 'https://example.com' });                       // a list, not one text
   rejects(state, { type: 'editItem', itemId, links: [42] });
   rejects(state, { type: 'editItem', itemId, links: Array.from({ length: MAX_LINKS + 1 }, (_, i) => `file ${i}`) });
+
+  // the filament color: one from the list or any #rrggbb (kept in lower case), '' for none
+  act(state, { type: 'editItem', itemId, color: '#FB8C00' });
+  assert.equal(state.items[0].color, '#fb8c00');
+  act(state, { type: 'editItem', itemId, text: 'Bracket v3' });                                     // left out: kept
+  assert.equal(state.items[0].color, '#fb8c00');
+  act(state, { type: 'editItem', itemId, color: '' });
+  assert.equal(state.items[0].color, '');
+  for (const color of ['orange', '#fff', '#12345g', 42]) rejects(state, { type: 'editItem', itemId, color });
+  const { itemId: red } = act(state, { type: 'addItem', projectId: printer, text: 'Hook', color: PRINT_COLORS[3].hex });
+  assert.equal(state.items.find((i) => i.id === red).color, '#e53935');
+  assert.equal(printColorName('#e53935'), 'Red');
+  rejects(state, { type: 'addItem', projectId: printer, text: 'Bad', color: 'red' });
+
+  // and the material, from the list ('' for none); it goes with the color but each is optional
+  act(state, { type: 'editItem', itemId, material: 'PETG', color: '#fb8c00' });
+  assert.deepEqual([state.items[0].material, state.items[0].color], ['PETG', '#fb8c00']);
+  assert.equal(filamentName(state.items[0]), 'PETG, Orange');
+  act(state, { type: 'editItem', itemId, color: '' });                                              // material kept
+  assert.equal(filamentName(state.items[0]), 'PETG');
+  act(state, { type: 'editItem', itemId, material: 'PLA Matte', color: '#1c1c1e' });                // PLA comes matte too
+  assert.equal(filamentName(state.items[0]), 'PLA Matte, Black');
+  act(state, { type: 'editItem', itemId, material: '  ASA   CF  ' });                                 // any other one, typed in
+  assert.equal(state.items[0].material, 'ASA CF');
+  act(state, { type: 'editItem', itemId, material: 'x'.repeat(MAX_MATERIAL + 5) });
+  assert.equal(state.items[0].material.length, MAX_MATERIAL);
+  for (const material of [3, null, ['PLA']]) rejects(state, { type: 'editItem', itemId, material });
+  const { itemId: wood } = act(state, { type: 'addItem', projectId: printer, text: 'Box', material: 'Wood' });
+  assert.equal(state.items.find((i) => i.id === wood).material, 'Wood');
+  assert.equal(filamentName({ material: '', color: '' }), '');
   assert.equal(statusLabel('test', state.projects.find((p) => p.id === printer)), 'To print');
   assert.equal(statusLabel('done', { print: true }), 'Printed');
   assert.equal(statusLabel('test', { print: false }), 'Test');

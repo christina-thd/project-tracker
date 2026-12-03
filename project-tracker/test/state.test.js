@@ -17,8 +17,8 @@ test('a saved tracker comes back as it was', () => {
     people: [{ id: 'ab', name: 'Chris', emoji: '🦊', createdAt: NOW - 20 }],
     projects: [{ id: 'aa', personId: 'ab', name: 'Website', emoji: '🚀', hue: 230, url: 'https://github.com/me/site', print: true, createdAt: NOW - 10 }],
     items: [
-      { id: 'bb', projectId: 'aa', text: 'Fix', note: 'a\nb', links: ['https://example.com/a.stl', 'https://example.com/b.stl'], status: 'test', kind: 'bug', createdAt: NOW - 5, movedAt: NOW - 1, rank: 3 },
-      { id: 'cd', projectId: 'aa', text: 'Later', note: '', links: [], status: 'backlog', kind: 'other', createdAt: NOW - 5, movedAt: NOW - 2, rank: -(NOW - 2) },
+      { id: 'bb', projectId: 'aa', text: 'Fix', note: 'a\nb', links: ['https://example.com/a.stl', 'https://example.com/b.stl'], material: 'PETG', color: '#1e88e5', status: 'test', kind: 'bug', createdAt: NOW - 5, movedAt: NOW - 1, rank: 3 },
+      { id: 'cd', projectId: 'aa', text: 'Later', note: '', links: [], material: '', color: '', status: 'backlog', kind: 'other', createdAt: NOW - 5, movedAt: NOW - 2, rank: -(NOW - 2) },
     ],
   };
   assert.deepEqual(normalizeState(structuredClone(saved), NOW), saved);

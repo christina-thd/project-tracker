@@ -7,6 +7,7 @@ import { $, closest, escapeHtml } from '../shared/dom.js';
 import { storage } from '../shared/storage.js';
 import { statusLabel } from '../shared/tracker.js';
 import { icon } from '../ui/icons.js';
+import { createFilamentPicker } from '../ui/filament-picker.js';
 import { createLinkList } from '../ui/link-list.js';
 import { createSheet } from '../ui/sheet.js';
 import { createKindPicker } from './kind-picker.js';
@@ -24,6 +25,7 @@ export function createAddSheet({ getProjects, onAdded }) {
   const input = /** @type {HTMLInputElement} */ ($('addText'));
   const note = /** @type {HTMLTextAreaElement} */ ($('addNote'));
   const links = createLinkList($('addLinks'), { copy: false });   // 3D printing projects: the files to print
+  const filament = createFilamentPicker($('addFilament'));   // and the filament (kept for the next one)
   const noteToggle = $('addNoteToggle');
   let projectId = null;                            // the project it was opened for: always adds there
   let status = 'todo';
@@ -58,6 +60,7 @@ export function createAddSheet({ getProjects, onAdded }) {
     }
     input.placeholder = project?.print ? PRINT_PLACEHOLDER[status] : PLACEHOLDER[status];
     $('addLinks').hidden = !project?.print;
+    $('addFilament').hidden = !project?.print;
     $('addKind').hidden = Boolean(project?.print);   // 3D printing projects have no bug / feature / other
     if (!$('addSend').classList.contains('added')) $('addSend').innerHTML = icon('plus');
   }
@@ -96,7 +99,7 @@ export function createAddSheet({ getProjects, onAdded }) {
     sending = true;
     try {
       await sendAction({
-        type: 'addItem', projectId: project.id, text, note: note.value, links: project.print ? links.value() : [], status,
+        type: 'addItem', projectId: project.id, text, note: note.value, links: project.print ? links.value() : [], ...(project.print ? filament.value : {}), status,
         kind: project.print ? 'other' : kind.value,
       });
       input.value = '';
@@ -140,6 +143,7 @@ export function createAddSheet({ getProjects, onAdded }) {
       kind.set(storage.get('tracker.kind'));
       input.value = '';
       links.set([]);
+      filament.set();
       showNote(false);
       showHint();
       render();

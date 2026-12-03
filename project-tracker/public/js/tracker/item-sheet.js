@@ -7,6 +7,7 @@ import { $, closest } from '../shared/dom.js';
 import { date } from '../shared/format.js';
 import { BACKLOG, statusLabel } from '../shared/tracker.js';
 import { icon, STATUS_ICONS } from '../ui/icons.js';
+import { createFilamentPicker } from '../ui/filament-picker.js';
 import { createLinkList } from '../ui/link-list.js';
 import { createSheet } from '../ui/sheet.js';
 import { createKindPicker } from './kind-picker.js';
@@ -28,6 +29,7 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
   const text = /** @type {HTMLTextAreaElement} */ ($('itemText'));
   const note = /** @type {HTMLTextAreaElement} */ ($('itemNote'));
   const links = createLinkList($('itemLinks'));    // 3D printing projects: the files to print, saved with Save
+  const filament = createFilamentPicker($('itemFilament'));   // 3D printing projects: material and color, saved with Save
   const remove = $('itemDelete');
   let itemId = null;
   let status = 'todo';                             // the status picked here (saved with Save)
@@ -84,6 +86,8 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
     if (kind.value !== item.kind) changes.kind = kind.value;
     const newLinks = links.value();
     if (newLinks.join('\n') !== item.links.join('\n')) changes.links = newLinks;
+    if (filament.value.material !== item.material) changes.material = filament.value.material;
+    if (filament.value.color !== item.color) changes.color = filament.value.color;
     const edited = Object.keys(changes).length > 0;
     const moved = status !== item.status;
     const project = projectOf(item);
@@ -107,7 +111,7 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
   async function undo(before, edited, moved) {
     try {
       if (edited) {
-        await sendAction({ type: 'editItem', itemId: before.id, text: before.text, note: before.note, kind: before.kind, links: before.links });
+        await sendAction({ type: 'editItem', itemId: before.id, text: before.text, note: before.note, kind: before.kind, links: before.links, material: before.material, color: before.color });
       }
       if (moved) await sendAction({ type: 'setStatus', itemId: before.id, status: before.status });
     } catch (err) {
@@ -218,6 +222,9 @@ export function createItemSheet({ getItem, getProjects, onDeleted }) {
       // the files to print (3D printing projects): to copy, and to change except while it's waiting to print
       $('itemLinks').hidden = !print || (testing && !item.links.length);   // waiting to print without links: nothing to show
       links.set(item.links, { readOnly: testing });
+      // its filament (3D printing projects): to pick, or just shown while it's waiting to print
+      $('itemFilament').hidden = !print || (testing && !item.material && !item.color);
+      filament.set(item, { readOnly: testing });
       $('itemFailSend').innerHTML = `${icon('back')}<span>Move to Todo</span>`;
       failText.value = '';
       showFail(false);

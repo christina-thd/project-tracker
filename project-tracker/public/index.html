@@ -119,8 +119,9 @@
           <input type="text" class="text-input" id="addText" maxlength="300" enterkeyhint="send" spellcheck="true" aria-label="New item">
           <button type="submit" class="add-send" id="addSend" aria-label="Add"></button>
         </div>
-        <!-- 3D printing projects: the files to print (optional; js/ui/link-list.js) -->
+        <!-- 3D printing projects: the files to print (optional; js/ui/link-list.js), and the filament -->
         <div class="link-list" id="addLinks" hidden></div>
+        <div class="filament" id="addFilament" hidden></div>
         <button type="button" class="add-note-toggle" id="addNoteToggle" aria-expanded="false" aria-controls="addNote"></button>
         <textarea class="item-note-input add-note" id="addNote" rows="2" maxlength="2000" hidden
           placeholder="Notes: how to test it, links, anything…" aria-label="Notes"></textarea>
@@ -140,7 +141,9 @@
       </div>
       <div class="sheet-body">
         <textarea class="item-text-input" id="itemText" rows="1" maxlength="300" aria-label="What"></textarea>
-        <!-- 3D printing projects: the files to print, each ready to copy (js/ui/link-list.js) -->
+        <!-- 3D printing projects: the filament (js/ui/filament-picker.js), and the files to print, each ready to copy
+             (js/ui/link-list.js) -->
+        <div class="filament" id="itemFilament" hidden></div>
         <div class="link-list" id="itemLinks" hidden></div>
         <!-- a test only gets its two answers, and a done item no kind or backlog: their notes are there to read
              (js/tracker/item-sheet.js) -->
@@ -169,6 +172,32 @@
           <button type="button" class="pill danger" id="itemDelete"></button>
           <button type="button" class="pill primary" id="itemSave"></button>
         </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== a print's filament (3D printing projects): opens on top of the add or item sheet (js/ui/filament-picker.js) ===== -->
+  <div class="layer" id="filamentLayer" hidden>
+    <div class="backdrop" data-close></div>
+    <section class="sheet filament-sheet" role="dialog" aria-modal="true" aria-labelledby="filamentTitle">
+      <div class="grabber" data-drag data-close></div>
+      <div class="sheet-head" data-drag>
+        <h2 class="sheet-title" id="filamentTitle">Filament</h2>
+        <button type="button" class="sheet-close" data-close>Done</button>
+      </div>
+      <div class="sheet-body">
+        <p class="settings-label">Material</p>
+        <div class="materials" id="filamentMaterials" role="radiogroup" aria-label="Material"></div>
+        <!-- Other: any other material, typed in -->
+        <input type="text" class="text-input filament-other" id="filamentOther" maxlength="20" autocomplete="off" enterkeyhint="done"
+          placeholder="Which material? e.g. ASA" aria-label="Other material" hidden>
+        <!-- PLA: normal or matte -->
+        <div class="segmented filament-finish" id="filamentFinish" role="radiogroup" aria-label="PLA finish" hidden>
+          <button type="button" role="radio" data-material="PLA">Normal</button>
+          <button type="button" role="radio" data-material="PLA Matte">Matte</button>
+        </div>
+        <p class="settings-label">Color</p>
+        <div class="named-colors" id="filamentColors" role="radiogroup" aria-label="Color"></div>
       </div>
     </section>
   </div>
